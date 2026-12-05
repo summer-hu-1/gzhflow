@@ -23,4 +23,5 @@ layout:
   heading_letter_spacing: "2px"
   text_indent: "0"
 
-underline_css: "border-bottom:2px solid #fa5359;font-weight:700;"
+# 原生 text-decoration 保证微信正文可见；border-bottom 保留浏览器/旧客户端视觉兜底。
+underline_css: "text-decoration:underline;text-decoration-color:#fa5359;text-decoration-thickness:2px;text-underline-offset:3px;text-decoration-skip-ink:none;border-bottom:2px solid #fa5359;font-weight:700;"

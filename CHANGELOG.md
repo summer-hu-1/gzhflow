@@ -110,6 +110,10 @@
 
 ### Fixed
 
+- **修关键词下划线在公众号正文失效**：旧实现只在行内 `span` 上使用 `border-bottom`，
+  本地预览可见，但部分微信客户端会过滤或忽略。`md2wechat.py` 现统一补原生
+  `text-decoration:underline`（主题色、粗细与偏移），同时保留原 `border-bottom`
+  作为浏览器与旧客户端兜底；智酱编辑风主题同步改为双保险 CSS，CI 新增回归检查。
 - **修 `publish_draft.py` 的 `--no-cover` 死路**：draft/add 接口强制要求封面
   thumb_media_id，不带封面必然返回 40007 invalid media_id（2026-10-13 个人订阅号实测）。
   `--no-cover` 改为提前报错退出（exit 2）并标注废弃；封面上传失败不再降级推送正文——

@@ -102,6 +102,8 @@ jobs:
         run: |
           python scripts/md2wechat.py skills/gzh-design/assets/sample-article.md --theme red-white --enhance --underline "能力商品" --author "测试作者" -o /tmp/enhanced.html
           python scripts/validate_gzh_html.py /tmp/enhanced.html
+          grep -q "text-decoration:underline" /tmp/enhanced.html
+          grep -q "border-bottom:2px solid #FECACA" /tmp/enhanced.html
       - name: 全主题冒烟（每套主题都要能渲染且 0 ERROR）
         run: |
           for t in examples/themes/*.yaml; do

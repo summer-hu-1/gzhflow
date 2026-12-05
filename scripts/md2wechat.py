@@ -98,11 +98,29 @@ FINAL_PAT = re.compile(r"结语|总结|写在最后|尾声|后记|收尾")
 
 
 def mark_css(theme: dict, kind: str = "underline") -> str:
-    """关键词标记的 CSS。下划线色优先取主题 underline_css，其次按 colors.underline 生成。"""
+    """关键词标记 CSS；下划线同时输出原生样式与 border 兼容兜底。
+
+    微信正文渲染会在部分客户端忽略 inline span 上的 ``border-bottom``。主题库早期
+    把它当作下划线使用，因此本地预览正常、推到公众号后却可能只剩粗体。这里保留
+    主题原 CSS，同时补 ``text-decoration:underline``：前者维持既有视觉，后者保证
+    微信过滤高级属性后仍有一条可见的语义下划线。
+    """
     c = theme["colors"]
     if kind == "marker":
         return f'background:{c["underline"]};padding:0 3px;border-radius:2px;'
-    return theme.get("underline_css") or f'border-bottom:2px solid {c["underline"]};font-weight:600;'
+    raw = theme.get("underline_css") or f'border-bottom:2px solid {c["underline"]};font-weight:600;'
+    if re.search(r"(?:^|;)\s*text-decoration(?:-line)?\s*:\s*[^;]*\bunderline\b", raw, re.I):
+        return raw
+
+    # 尽量沿用主题原本的 border 粗细；解析不到时采用稳妥的 2px。
+    width_match = re.search(r"border-bottom\s*:\s*([0-9.]+px)\b", raw, re.I)
+    thickness = width_match.group(1) if width_match else "2px"
+    native = (
+        f'text-decoration:underline;text-decoration-color:{c["underline"]};'
+        f'text-decoration-thickness:{thickness};text-underline-offset:3px;'
+        'text-decoration-skip-ink:none;'
+    )
+    return native + raw
 
 
 def load_theme(name: str) -> dict:

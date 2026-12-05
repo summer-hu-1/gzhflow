@@ -19,7 +19,7 @@
 | colors.underline | 关键词下划线色 | 取 theme-index.md「正文下划线 CSS」列里的颜色 |
 | fonts.body / fonts.heading | 字体栈 | 衬线（随笔/内刊）或黑体（教程/观点） |
 | layout.* | 字号/行距/段距/页边距 | 正文 15-16px，行距 1.7-1.8 |
-| underline_css（可选） | 覆盖下划线完整 CSS | 各主题线宽/字重不同时用（如禅意风 1.5px + 500） |
+| underline_css（可选） | 覆盖下划线完整 CSS | 优先包含 `text-decoration:underline`；可同时保留 `border-bottom` 作为浏览器/旧客户端兜底 |
 
 ## 可用主题（2026-10-12 补齐到 10 套）
 
@@ -61,3 +61,7 @@ python scripts/md2wechat.py draft.md --theme red-white --enhance --underline "�
 行尾注释现已正确剥除（`accent: "#4A5D52"  # 说明` 不再污染 CSS），
 但**仍建议注释单独占一行**——早期版本会把注释整段当成色值，把 `style` 属性的引号截断。
 `validate_gzh_html.py` 新增了「style 属性被引号截断」检查专门抓这类问题。
+
+公众号正文在部分客户端会忽略行内元素的 `border-bottom`，不能只靠边框模拟下划线。
+`md2wechat.py` 会为旧主题自动补原生 `text-decoration:underline`，并保留主题原 CSS；
+新主题的 `underline_css` 建议直接写原生下划线，再把 `border-bottom` 作为视觉兜底。
